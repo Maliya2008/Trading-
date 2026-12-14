@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Markets — Client Investment Dashboard",
+  "description": "A self-contained single-file trading investment client portal UI prototype with authentication, performance analytics, admin-updated portfolio figures, transaction ledger, and withdrawal requests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,3201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Markets — Client Investment Portal</title>
+  <meta name="description" content="A modern trading investment client dashboard UI prototype featuring portfolio analytics, admin-updated profit tracking, transaction history, and withdrawal requests." />
+  <meta property="og:title" content="Meridian Markets — Client Investment Portal" />
+  <meta property="og:description" content="Client investment dashboard UI prototype with trading performance analytics and withdrawal management." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #070d19;
+      --bg-surface: #0d1526;
+      --bg-elevated: #121d33;
+      --bg-input: #09101e;
+      --bg-hover: rgba(148, 163, 184, 0.06);
+      --border-hairline: #1b2842;
+      --border-strong: #27395c;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --emerald-text: #34d399;
+      --amber: #f59e0b;
+      --amber-text: #fbbf24;
+      --crimson: #ef4444;
+      --crimson-text: #f87171;
+      --blue-accent: #38bdf8;
+      --primary-action: #10b981;
+      --primary-action-hover: #059669;
+      --primary-action-ink: #04130d;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --sidebar-width: 256px;
+      --topbar-height: 64px;
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      color: var(--text-primary);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    /* Prototype Disclosure Banner */
+    .prototype-bar {
+      background-color: #0a1220;
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 8px 20px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .prototype-bar strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Authentication Layout */
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-canvas);
+    }
+
+    .auth-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .auth-editorial {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .auth-headline {
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      line-height: 1.15;
+      text-wrap: balance;
+      max-width: 18ch;
+    }
+
+    .auth-lead {
+      color: var(--text-secondary);
+      font-size: 15.5px;
+      line-height: 1.65;
+      max-width: 48ch;
+    }
+
+    .auth-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .auth-metric-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .auth-metric-value.positive {
+      color: var(--emerald-text);
+    }
+
+    .auth-metric-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .auth-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      width: 100%;
+      max-width: 460px;
+      justify-self: center;
+    }
+
+    .auth-card-header {
+      margin-bottom: 24px;
+    }
+
+    .auth-card-header h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .auth-card-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Forms & Controls */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      transition: border-color 140ms var(--ease-settle), background-color 140ms var(--ease-settle);
+    }
+
+    .input:hover {
+      border-color: var(--border-strong);
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    .input.has-trailing {
+      padding-right: 68px;
+    }
+
+    .input.error {
+      border-color: var(--crimson);
+    }
+
+    .input-trailing-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 4px;
+    }
+
+    .input-trailing-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-hover);
+    }
+
+    .field-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .field-error {
+      font-size: 12.5px;
+      color: var(--crimson-text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease-settle), border-color 150ms var(--ease-settle), color 150ms var(--ease-settle), transform 120ms var(--ease-settle);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-action);
+      color: var(--primary-action-ink);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-action-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: #182744;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-hover);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--emerald-text);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .auth-footer-links {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      line-height: 1.45;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .alert-box.success {
+      border-color: rgba(16, 185, 129, 0.35);
+      background-color: rgba(16, 185, 129, 0.08);
+      color: #a7f3d0;
+    }
+
+    .alert-box.error {
+      border-color: rgba(239, 68, 68, 0.35);
+      background-color: rgba(239, 68, 68, 0.08);
+      color: #fecaca;
+    }
+
+    .demo-credentials {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Dashboard Workspace Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+    }
+
+    .sidebar-brand {
+      height: var(--topbar-height);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .nav-section-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 0 12px 8px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-settle), color 140ms var(--ease-settle);
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-hover);
+    }
+
+    .nav-item.active {
+      color: var(--text-primary);
+      background-color: var(--bg-elevated);
+    }
+
+    .nav-item.active svg {
+      color: var(--emerald-text);
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      padding: 14px 12px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-account-summary {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-text);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .account-meta {
+      min-width: 0;
+    }
+
+    .account-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .account-id {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-item.danger {
+      color: var(--text-secondary);
+    }
+
+    .nav-item.danger:hover {
+      color: var(--crimson-text);
+      background-color: rgba(239, 68, 68, 0.08);
+    }
+
+    /* Main Workspace Column */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: var(--topbar-height);
+      background-color: rgba(7, 13, 25, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb-root {
+      color: var(--text-muted);
+    }
+
+    .breadcrumb-sep {
+      color: var(--text-muted);
+    }
+
+    .breadcrumb-current {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .topbar-updated {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .content-container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Single-Elevation Surface Card */
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* KPI 4-Column Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .kpi-value.profit {
+      color: var(--emerald-text);
+    }
+
+    .kpi-footer {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .delta-positive {
+      color: var(--emerald-text);
+      font-weight: 500;
+    }
+
+    .delta-negative {
+      color: var(--crimson-text);
+      font-weight: 500;
+    }
+
+    /* Segmented Filter Controls */
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+    }
+
+    .seg-btn {
+      min-height: 32px;
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-settle), color 140ms var(--ease-settle);
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    /* Admin Updated Portfolio Strip */
+    .admin-strip {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .admin-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .admin-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .admin-stat-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .admin-stat-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .admin-stat-val.positive {
+      color: var(--emerald-text);
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    .chart-box.tall {
+      height: 340px;
+    }
+
+    /* 2-Column Split Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-withdrawal {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .grid-profile {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 12px;
+      border-bottom: 1px solid rgba(27, 40, 66, 0.65);
+      color: var(--text-primary);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .num-col {
+      text-align: right;
+    }
+
+    .sub-cell {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Semantic Status Text (accessible, non-pill) */
+    .status-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-text.completed,
+    .status-text.approved,
+    .status-text.settled {
+      color: var(--emerald-text);
+    }
+
+    .status-text.pending {
+      color: var(--amber-text);
+    }
+
+    .status-text.rejected {
+      color: var(--crimson-text);
+    }
+
+    .status-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Admin Updates Feed */
+    .update-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .update-item {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(27, 40, 66, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .update-item:first-child {
+      padding-top: 2px;
+    }
+
+    .update-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .update-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .update-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .update-amount {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--emerald-text);
+      white-space: nowrap;
+    }
+
+    .update-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .update-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      min-width: 220px;
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+    }
+
+    .select-compact {
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+      width: auto;
+    }
+
+    /* Balance Banner inside Withdrawals */
+    .available-banner {
+      padding: 18px 20px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .available-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .available-figure {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--emerald-text);
+    }
+
+    /* Profile Checkbox Rows */
+    .pref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pref-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .pref-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .pref-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .pref-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      max-width: 380px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-settle), transform 180ms var(--ease-settle);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .empty-state p {
+      margin-bottom: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Mobile Drawer Backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 15, 0.72);
+      z-index: 35;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .kpi-grid,
+      .admin-strip-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-2,
+      .grid-withdrawal,
+      .grid-profile {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .auth-main {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 28px 20px;
+      }
+
+      .auth-card {
+        max-width: 100%;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 200ms var(--ease-settle);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .topbar {
+        padding: 0 16px;
+        height: 58px;
+      }
+
+      .topbar-updated {
+        display: none;
+      }
+
+      .content-container {
+        padding: 18px 16px 32px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid,
+      .admin-strip-grid,
+      .form-row-2,
+      .auth-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-card {
+        padding: 24px 20px;
+      }
+
+      .surface-card {
+        padding: 18px 16px;
+      }
+
+      .topbar-action-label-full {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Prototype Transparency Bar -->
+  <div class="prototype-bar" role="note">
+    <span><strong>UI Prototype:</strong> Client-side demonstration only. Authentication, admin updates, and withdrawal submissions are simulated locally without a live backend or real funds.</span>
+  </div>
+
+  <!-- AUTHENTICATION PORTAL -->
+  <section id="auth-view" class="auth-shell" aria-label="Client Authentication">
+    <main class="auth-main">
+      <div class="auth-editorial">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+          </div>
+          <span class="brand-name">Meridian Markets</span>
+        </div>
+
+        <h1 class="auth-headline">Institutional clarity for managed trading portfolios.</h1>
+        <p class="auth-lead">
+          Review verified portfolio balances, desk-reconciled trading volumes, cumulative profit attribution, and submit disbursement requests from a single unified client portal.
+        </p>
+
+        <div class="auth-metrics">
+          <div>
+            <div class="auth-metric-value">$148,920.50</div>
+            <div class="auth-metric-label">Sample Portfolio Balance</div>
+          </div>
+          <div>
+            <div class="auth-metric-value positive">+30.6%</div>
+            <div class="auth-metric-label">Net Cumulative Yield</div>
+          </div>
+          <div>
+            <div class="auth-metric-value">$1.84M</div>
+            <div class="auth-metric-label">Executed Volume</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <!-- Login Form -->
+        <div id="auth-panel-login">
+          <div class="auth-card-header">
+            <h2>Client Sign In</h2>
+            <p>Access your managed portfolio overview and statements.</p>
+          </div>
+
+          <div id="login-alert" class="alert-box hidden" role="alert"></div>
+
+          <form id="login-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="login-email">Email address</label>
+              <input id="login-email" class="input" type="email" autocomplete="email" placeholder="elena.vance@clientmail.com" required />
+              <span id="login-email-err" class="field-error hidden"></span>
+            </div>
+
+            <div class="field">
+              <div class="field-header">
+                <label for="login-password">Password</label>
+                <button type="button" id="to-forgot-btn" class="link-btn">Forgot password?</button>
+              </div>
+              <div class="input-wrap">
+                <input id="login-password" class="input has-trailing" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+                <button type="button" class="input-trailing-btn" data-toggle-pw="login-password">Show</button>
+              </div>
+              <span id="login-password-err" class="field-error hidden"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Sign In to Portal</button>
+          </form>
+
+          <div class="demo-credentials">
+            <div>
+              <div>Demo email: <span class="tabular">elena.vance@meridian.demo</span></div>
+              <div>Password: <span class="tabular">Meridian2026!</span></div>
+            </div>
+            <button type="button" id="fill-demo-btn" class="btn btn-secondary" style="min-height: 34px; padding: 6px 12px; font-size: 12.5px;">Fill Demo</button>
+          </div>
+
+          <div class="auth-footer-links">
+            <span>New private client?</span>
+            <button type="button" id="to-register-btn" class="link-btn">Create account</button>
+          </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="auth-panel-register" class="hidden">
+          <div class="auth-card-header">
+            <h2>Create Client Account</h2>
+            <p>Initialize a local demonstration portfolio profile.</p>
+          </div>
+
+          <div id="register-alert" class="alert-box hidden" role="alert"></div>
+
+          <form id="register-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="reg-name">Full legal name</label>
+              <input id="reg-name" class="input" type="text" placeholder="Daniel Mercer" required />
+              <span id="reg-name-err" class="field-error hidden"></span>
+            </div>
+
+            <div class="field">
+              <label for="reg-email">Email address</label>
+              <input id="reg-email" class="input" type="email" placeholder="daniel.mercer@company.com" required />
+              <span id="reg-email-err" class="field-error hidden"></span>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="reg-password">Password</label>
+                <div class="input-wrap">
+                  <input id="reg-password" class="input has-trailing" type="password" placeholder="Min. 8 chars" required />
+                  <button type="button" class="input-trailing-btn" data-toggle-pw="reg-password">Show</button>
+                </div>
+                <span id="reg-password-err" class="field-error hidden"></span>
+              </div>
+              <div class="field">
+                <label for="reg-confirm">Confirm password</label>
+                <input id="reg-confirm" class="input" type="password" placeholder="Repeat password" required />
+                <span id="reg-confirm-err" class="field-error hidden"></span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Account</button>
+          </form>
+
+          <div class="auth-footer-links">
+            <span>Already registered?</span>
+            <button type="button" id="reg-to-login-btn" class="link-btn">Sign in instead</button>
+          </div>
+        </div>
+
+        <!-- Forgot Password Form -->
+        <div id="auth-panel-forgot" class="hidden">
+          <div class="auth-card-header">
+            <h2>Reset Password</h2>
+            <p>Enter your registered email to simulate recovery instructions.</p>
+          </div>
+
+          <div id="forgot-alert" class="alert-box hidden" role="status"></div>
+
+          <form id="forgot-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="forgot-email">Account email address</label>
+              <input id="forgot-email" class="input" type="email" placeholder="elena.vance@meridian.demo" required />
+              <span id="forgot-email-err" class="field-error hidden"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Send Reset Instructions</button>
+          </form>
+
+          <div class="auth-footer-links">
+            <span>Remembered your credentials?</span>
+            <button type="button" id="forgot-to-login-btn" class="link-btn">Back to sign in</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- DASHBOARD APPLICATION SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+          </div>
+          <span class="brand-name">Meridian Markets</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Client Portal</div>
+        <button type="button" class="nav-item active" data-page="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-page="performance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Trading Performance</span>
+        </button>
+        <button type="button" class="nav-item" data-page="transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+          <span>Transactions</span>
+        </button>
+        <button type="button" class="nav-item" data-page="withdrawals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>Withdrawals</span>
+        </button>
+        <button type="button" class="nav-item" data-page="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-account-summary">
+          <div id="sidebar-avatar" class="avatar-circle">EV</div>
+          <div class="account-meta">
+            <div id="sidebar-name" class="account-name">Elena Vance</div>
+            <div id="sidebar-id" class="account-id">MRD-48219</div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="nav-item danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span class="breadcrumb-root">Client Portal</span>
+            <span class="breadcrumb-sep">/</span>
+            <span id="topbar-page-title" class="breadcrumb-current">Overview</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="topbar-updated">Admin sync: <span id="topbar-sync-time" class="tabular">Dec 13, 2026 · 18:45 UTC</span></span>
+          <button type="button" id="topbar-withdraw-btn" class="btn btn-primary" style="min-height: 36px; padding: 7px 14px; font-size: 13px;">
+            Request <span class="topbar-action-label-full">Withdrawal</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <!-- PAGE 1: OVERVIEW -->
+        <section id="page-overview" class="page-section">
+          <div class="page-header">
+            <div>
+              <h1 id="welcome-heading" class="page-title">Welcome back, Elena Vance</h1>
+              <div class="page-subtitle">
+                <span>Private Managed Account</span>
+                <span aria-hidden="true">·</span>
+                <span id="overview-account-id" class="tabular">MRD-48219</span>
+                <span aria-hidden="true">·</span>
+                <span>Base Currency USD</span>
+              </div>
+            </div>
+            <div class="segmented" role="group" aria-label="Overview timeframe">
+              <button type="button" class="seg-btn" data-overview-range="7d">7D</button>
+              <button type="button" class="seg-btn active" data-overview-range="1m">1M</button>
+              <button type="button" class="seg-btn" data-overview-range="3m">3M</button>
+              <button type="button" class="seg-btn" data-overview-range="1y">1Y</button>
+            </div>
+          </div>
+
+          <!-- 4 Core KPIs -->
+          <div class="kpi-grid" style="margin-top: 20px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Account Balance</div>
+              <div id="kpi-balance" class="kpi-value">$148,920.50</div>
+              <div class="kpi-footer">
+                <span class="delta-positive">+$12,480.00</span>
+                <span>past 30 days</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Total Trading Volume</div>
+              <div id="kpi-volume" class="kpi-value">$1,842,500.00</div>
+              <div class="kpi-footer">
+                <span>142 executed positions</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Total Profit</div>
+              <div id="kpi-profit" class="kpi-value profit">+$34,920.50</div>
+              <div class="kpi-footer">
+                <span class="delta-positive">+30.6%</span>
+                <span>net realized return</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Available Withdrawal Balance</div>
+              <div id="kpi-available" class="kpi-value">$42,150.00</div>
+              <div class="kpi-footer">
+                <span>Cleared &amp; eligible for payout</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin-Updated Portfolio Figures -->
+          <div class="admin-strip" style="margin-top: 20px;">
+            <div class="admin-strip-head">
+              <div>
+                <h2 class="card-title">Admin-Updated Account Figures</h2>
+                <div class="card-meta">Manually verified and posted by your portfolio administrator</div>
+              </div>
+              <div class="card-meta">Last updated: <span id="admin-last-updated" class="tabular" style="color: var(--text-primary);">Dec 13, 2026 at 18:45 UTC</span></div>
+            </div>
+            <div class="admin-strip-grid">
+              <div>
+                <div class="admin-stat-label">Verified Account Balance</div>
+                <div id="admin-val-balance" class="admin-stat-val">$148,920.50</div>
+              </div>
+              <div>
+                <div class="admin-stat-label">Admin-Posted Volume</div>
+                <div id="admin-val-volume" class="admin-stat-val">$1,842,500.00</div>
+              </div>
+              <div>
+                <div class="admin-stat-label">Admin-Posted Profit</div>
+                <div id="admin-val-profit" class="admin-stat-val positive">+$34,920.50</div>
+              </div>
+              <div>
+                <div class="admin-stat-label">Cumulative Performance</div>
+                <div id="admin-val-perf" class="admin-stat-val positive">+30.63% YTD</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profit & Performance Chart -->
+          <div class="surface-card" style="margin-top: 20px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Profit &amp; Portfolio Performance</h2>
+                <div id="overview-chart-subtitle" class="card-meta">Daily cumulative equity progression · Past 30 days</div>
+              </div>
+              <div class="tabular" style="font-size: 14px; color: var(--emerald-text); font-weight: 600;" id="overview-range-delta">
+                +$12,480.00 (+9.15%)
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="overview-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Recent Activity & Latest Admin Updates -->
+          <div class="grid-2" style="margin-top: 20px;">
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Recent Trading Activity</h2>
+                  <div class="card-meta">Latest desk settlements attributed to your portfolio</div>
+                </div>
+                <button type="button" class="link-btn" data-nav-jump="transactions">View all</button>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Instrument</th>
+                      <th class="num-col">Volume</th>
+                      <th class="num-col">Net P&amp;L</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-activity-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Latest Admin Updates</h2>
+                  <div class="card-meta">Manual balance, volume &amp; profit revisions</div>
+                </div>
+              </div>
+              <div id="admin-updates-feed" class="update-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 2: TRADING PERFORMANCE -->
+        <section id="page-performance" class="page-section hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Trading Performance</h1>
+              <div class="page-subtitle">
+                <span>Cumulative profit attribution, volume velocity &amp; periodic return analysis</span>
+              </div>
+            </div>
+            <div class="segmented" role="group" aria-label="Performance period filter">
+              <button type="button" class="seg-btn" data-perf-period="daily">Daily</button>
+              <button type="button" class="seg-btn active" data-perf-period="weekly">Weekly</button>
+              <button type="button" class="seg-btn" data-perf-period="monthly">Monthly</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-top: 20px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Trading Volume</div>
+              <div id="perf-total-volume" class="kpi-value">$1,842,500.00</div>
+              <div class="kpi-footer"><span>Admin verified · Dec 13, 2026</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cumulative Profit &amp; Loss</div>
+              <div id="perf-cum-pnl" class="kpi-value profit">+$34,920.50</div>
+              <div class="kpi-footer"><span class="delta-positive">+30.63%</span><span>since inception</span></div>
+            </div>
+            <div class="kpi-card">
+              <div id="perf-period-label" class="kpi-label">Weekly Net P&amp;L</div>
+              <div id="perf-period-value" class="kpi-value profit">+$3,840.00</div>
+              <div class="kpi-footer"><span id="perf-period-vol" class="tabular">$148,200.00</span><span>period volume</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Win Rate / Profit Factor</div>
+              <div class="kpi-value">68.4%</div>
+              <div class="kpi-footer"><span class="tabular">1.92</span><span>risk-adjusted factor</span></div>
+            </div>
+          </div>
+
+          <div class="surface-card" style="margin-top: 20px;">
+            <div class="card-head">
+              <div>
+                <h2 id="perf-chart-title" class="card-title">Weekly Profit &amp; Trading Volume</h2>
+                <div id="perf-chart-meta" class="card-meta">Periodic net P&amp;L bars with cumulative profit curve</div>
+              </div>
+              <div class="segmented" role="group" aria-label="Chart metric mode">
+                <button type="button" class="seg-btn active" data-perf-mode="pnl">P&amp;L + Cumulative</button>
+                <button type="button" class="seg-btn" data-perf-mode="volume">Volume</button>
+              </div>
+            </div>
+            <div class="chart-box tall">
+              <canvas id="performance-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="surface-card" style="margin-top: 20px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Trade &amp; Settlement Breakdown</h2>
+                <div class="card-meta">Chronological trade executions with volume and net return</div>
+              </div>
+              <input id="perf-search" class="input search-input" type="search" placeholder="Filter by instrument (e.g. EUR/USD)" aria-label="Filter trades by instrument" />
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Instrument</th>
+                    <th>Direction</th>
+                    <th class="num-col">Trading Volume</th>
+                    <th class="num-col">Net P&amp;L</th>
+                    <th class="num-col">Cumulative P&amp;L</th>
+                  </tr>
+                </thead>
+                <tbody id="perf-history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 3: TRANSACTIONS -->
+        <section id="page-transactions" class="page-section hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Transactions</h1>
+              <div class="page-subtitle">
+                <span>Complete account ledger of trade settlements, admin profit credits, and payouts</span>
+              </div>
+            </div>
+            <button type="button" id="export-csv-btn" class="btn btn-secondary">Export CSV</button>
+          </div>
+
+          <div class="surface-card" style="margin-top: 20px;">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <div class="segmented" role="group" aria-label="Transaction type filter">
+                  <button type="button" class="seg-btn active" data-tx-type="all">All</button>
+                  <button type="button" class="seg-btn" data-tx-type="Trade">Trades</button>
+                  <button type="button" class="seg-btn" data-tx-type="Admin Credit">Admin Credits</button>
+                  <button type="button" class="seg-btn" data-tx-type="Withdrawal">Withdrawals</button>
+                </div>
+                <select id="tx-date-filter" class="input select-compact" aria-label="Filter transactions by date range">
+                  <option value="all">All dates</option>
+                  <option value="7">Last 7 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                </select>
+              </div>
+              <input id="tx-search" class="input search-input" type="search" placeholder="Search reference or description..." aria-label="Search transactions" />
+            </div>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Reference</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th class="num-col">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-table-body"></tbody>
+              </table>
+            </div>
+            <div id="tx-empty" class="empty-state hidden">
+              <p>No ledger entries match the current filters.</p>
+              <button type="button" id="tx-reset-filters" class="btn btn-secondary">Reset Filters</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: WITHDRAWALS -->
+        <section id="page-withdrawals" class="page-section hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Withdrawals</h1>
+              <div class="page-subtitle">
+                <span>Submit payout requests from cleared funds and monitor settlement statuses</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-withdrawal" style="margin-top: 20px;">
+            <!-- Request Form -->
+            <div class="surface-card">
+              <div class="card-head" style="margin-bottom: 14px;">
+                <div>
+                  <h2 class="card-title">Request Withdrawal</h2>
+                  <div class="card-meta">Simulated client payout request</div>
+                </div>
+              </div>
+
+              <div class="available-banner">
+                <div>
+                  <div class="available-label">Available Withdrawal Balance</div>
+                  <div id="wd-available-display" class="available-figure">$42,150.00</div>
+                </div>
+                <button type="button" id="wd-max-btn" class="btn btn-secondary" style="min-height: 34px; padding: 6px 12px; font-size: 12.5px;">Use Max</button>
+              </div>
+
+              <div id="wd-form-alert" class="alert-box hidden" style="margin-bottom: 16px;" role="status"></div>
+
+              <form id="withdrawal-form" class="form-stack" novalidate>
+                <div class="field">
+                  <label for="wd-amount">Withdrawal amount (USD)</label>
+                  <input id="wd-amount" class="input tabular" type="number" step="0.01" min="100" placeholder="5000.00" required />
+                  <span class="field-hint">Minimum $100.00 · Maximum equals available cleared balance</span>
+                  <span id="wd-amount-err" class="field-error hidden"></span>
+                </div>
+
+                <div class="field">
+                  <label for="wd-method">Payment method</label>
+                  <select id="wd-method" class="input" required>
+                    <option value="bank">Bank Wire (SWIFT / ACH)</option>
+                    <option value="usdc">USD Coin (USDC · ERC-20)</option>
+                    <option value="usdt">Tether (USDT · TRC-20)</option>
+                    <option value="institutional">Institutional Custody Transfer</option>
+                  </select>
+                </div>
+
+                <!-- Dynamic Payment Details -->
+                <div id="wd-details-bank" class="form-stack">
+                  <div class="field">
+                    <label for="wd-bank-name">Beneficiary bank name</label>
+                    <input id="wd-bank-name" class="input" type="text" placeholder="JPMorgan Chase Bank, N.A." />
+                    <span id="wd-bank-name-err" class="field-error hidden"></span>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label for="wd-bank-acct">Account / IBAN</label>
+                      <input id="wd-bank-acct" class="input tabular" type="text" placeholder="**** 8842" />
+                      <span id="wd-bank-acct-err" class="field-error hidden"></span>
+                    </div>
+                    <div class="field">
+                      <label for="wd-bank-swift">SWIFT / Routing</label>
+                      <input id="wd-bank-swift" class="input tabular" type="text" placeholder="CHASUS33" />
+                      <span id="wd-bank-swift-err" class="field-error hidden"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="wd-details-crypto" class="form-stack hidden">
+                  <div class="field">
+                    <label for="wd-wallet">Destination wallet address</label>
+                    <input id="wd-wallet" class="input tabular" type="text" placeholder="0x742d...9B4E or TQn9...8K1p" />
+                    <span id="wd-wallet-err" class="field-error hidden"></span>
+                  </div>
+                </div>
+
+                <div id="wd-details-institutional" class="form-stack hidden">
+                  <div class="field">
+                    <label for="wd-custody-id">Custody / Prime Broker Account ID</label>
+                    <input id="wd-custody-id" class="input tabular" type="text" placeholder="PB-99402-US" />
+                    <span id="wd-custody-id-err" class="field-error hidden"></span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="wd-note">Reference note (optional)</label>
+                  <input id="wd-note" class="input" type="text" placeholder="Q4 liquidity distribution" />
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top: 4px;">Submit Withdrawal Request</button>
+              </form>
+            </div>
+
+            <!-- Withdrawal History -->
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Withdrawal History</h2>
+                  <div class="card-meta">Track disbursement review and completion status</div>
+                </div>
+                <div class="segmented" role="group" aria-label="Filter withdrawal status">
+                  <button type="button" class="seg-btn active" data-wd-filter="All">All</button>
+                  <button type="button" class="seg-btn" data-wd-filter="Pending">Pending</button>
+                  <button type="button" class="seg-btn" data-wd-filter="Approved">Approved</button>
+                  <button type="button" class="seg-btn" data-wd-filter="Completed">Completed</button>
+                  <button type="button" class="seg-btn" data-wd-filter="Rejected">Rejected</button>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Method &amp; Destination</th>
+                      <th>Status</th>
+                      <th class="num-col">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="wd-history-body"></tbody>
+                </table>
+              </div>
+              <div id="wd-empty" class="empty-state hidden">
+                <p>No withdrawal requests found for this status.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 5: PROFILE -->
+        <section id="page-profile" class="page-section hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Client Profile</h1>
+              <div class="page-subtitle">
+                <span>Manage contact details, reporting preferences, and demo security settings</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-profile" style="margin-top: 20px;">
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Personal &amp; Contact Information</h2>
+                  <div class="card-meta">Changes update your active portal session immediately</div>
+                </div>
+              </div>
+
+              <div id="profile-alert" class="alert-box hidden" style="margin-bottom: 16px;" role="status"></div>
+
+              <form id="profile-form" class="form-stack" novalidate>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="prof-name">Full name</label>
+                    <input id="prof-name" class="input" type="text" required />
+                    <span id="prof-name-err" class="field-error hidden"></span>
+                  </div>
+                  <div class="field">
+                    <label for="prof-email">Email address</label>
+                    <input id="prof-email" class="input" type="email" required />
+                    <span id="prof-email-err" class="field-error hidden"></span>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="prof-phone">Phone number</label>
+                    <input id="prof-phone" class="input tabular" type="tel" />
+                  </div>
+                  <div class="field">
+                    <label for="prof-country">Jurisdiction / Timezone</label>
+                    <select id="prof-country" class="input">
+                      <option value="United States (UTC-5)">United States (UTC-5)</option>
+                      <option value="United Kingdom (UTC+0)">United Kingdom (UTC+0)</option>
+                      <option value="Switzerland (UTC+1)">Switzerland (UTC+1)</option>
+                      <option value="Singapore (UTC+8)">Singapore (UTC+8)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field" style="margin-top: 6px;">
+                  <label>Notification Preferences</label>
+                  <div class="pref-list">
+                    <label class="pref-row">
+                      <input type="checkbox" id="pref-admin" checked />
+                      <div>
+                        <div class="pref-title">Admin balance &amp; profit updates</div>
+                        <div class="pref-desc">Receive statement alerts when the portfolio desk posts updated figures.</div>
+                      </div>
+                    </label>
+                    <label class="pref-row">
+                      <input type="checkbox" id="pref-withdrawals" checked />
+                      <div>
+                        <div class="pref-title">Withdrawal status alerts</div>
+                        <div class="pref-desc">Notify when a disbursement moves between Pending, Approved, and Completed.</div>
+                      </div>
+                    </label>
+                    <label class="pref-row">
+                      <input type="checkbox" id="pref-weekly" />
+                      <div>
+                        <div class="pref-title">Weekly performance digest</div>
+                        <div class="pref-desc">Summary of trading volume, realized P&amp;L, and net yield every Monday.</div>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px;">
+                  <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Account Summary</h2>
+                  <div class="card-meta">Assigned portfolio metadata</div>
+                </div>
+              </div>
+
+              <div class="update-list">
+                <div class="update-item">
+                  <div class="update-top">
+                    <span class="update-title">Account Reference</span>
+                    <span id="prof-account-id" class="tabular" style="color: var(--text-primary); font-weight: 600;">MRD-48219</span>
+                  </div>
+                </div>
+                <div class="update-item">
+                  <div class="update-top">
+                    <span class="update-title">Client Tier</span>
+                    <span style="color: var(--text-secondary);">Private Managed Portfolio</span>
+                  </div>
+                </div>
+                <div class="update-item">
+                  <div class="update-top">
+                    <span class="update-title">Portfolio Desk</span>
+                    <span style="color: var(--text-secondary);">Zurich / New York Desk</span>
+                  </div>
+                </div>
+                <div class="update-item">
+                  <div class="update-top">
+                    <span class="update-title">Verification Status</span>
+                    <span class="status-text completed">
+                      <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                      Verified (Demo)
+                    </span>
+                  </div>
+                </div>
+                <div class="update-item">
+                  <div class="update-top">
+                    <span class="update-title">Last Admin Reconciliation</span>
+                    <span class="tabular" style="color: var(--text-secondary); font-size: 13px;">Dec 13, 2026 · 18:45 UTC</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Realistic Demonstration State ---
+      const INITIAL_STATE = {
+        profile: {
+          name: 'Elena Vance',
+          email: 'elena.vance@meridian.demo',
+          phone: '+1 (212) 555-0194',
+          country: 'United States (UTC-5)',
+          accountId: 'MRD-48219',
+          prefs: {
+            admin: true,
+            withdrawals: true,
+            weekly: false
+          }
+        },
+        portfolio: {
+          totalBalance: 148920.50,
+          totalVolume: 1842500.00,
+          totalProfit: 34920.50,
+          availableWithdrawal: 42150.00,
+          performancePct: 30.63,
+          lastAdminUpdated: 'Dec 13, 2026 at 18:45 UTC',
+          lastAdminSyncShort: 'Dec 13, 2026 · 18:45 UTC'
+        },
+        overviewSeries: {
+          '7d': {
+            subtitle: 'Daily equity progression · Past 7 days',
+            delta: '+$3,840.00 (+2.65%)',
+            labels: ['Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13'],
+            values: [145080, 145620, 146190, 145840, 147110, 148200, 148920.50]
+          },
+          '1m': {
+            subtitle: 'Daily cumulative equity progression · Past 30 days',
+            delta: '+$12,480.00 (+9.15%)',
+            labels: ['Nov 15', 'Nov 19', 'Nov 23', 'Nov 27', 'Dec 1', 'Dec 5', 'Dec 9', 'Dec 13'],
+            values: [136440, 137900, 139250, 141180, 142890, 144610, 146190, 148920.50]
+          },
+          '3m': {
+            subtitle: 'Weekly portfolio equity progression · Past 90 days',
+            delta: '+$21,640.00 (+17.00%)',
+            labels: ['Sep 20', 'Oct 4', 'Oct 18', 'Nov 1', 'Nov 15', 'Nov 29', 'Dec 13'],
+            values: [127280, 129940, 132600, 134850, 136440, 142100, 148920.50]
+          },
+          '1y': {
+            subtitle: 'Monthly verified account balance · Past 12 months',
+            delta: '+$34,920.50 (+30.63%)',
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            values: [114000, 116400, 118950, 117800, 121200, 124600, 126150, 128400, 130900, 134850, 142500, 148920.50]
+          }
+        },
+        performanceSeries: {
+          daily: {
+            title: 'Daily Net P&L & Trading Volume',
+            meta: 'Past 10 active trading sessions',
+            periodLabel: 'Latest Session Net P&L',
+            periodValue: '+$720.50',
+            periodVolume: '$42,600.00',
+            labels: ['Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13'],
+            pnl: [610, -240, 890, 540, 420, 570, -350, 1270, 1090, 720.5],
+            volume: [31200, 24500, 44100, 38900, 29400, 36800, 28100, 51400, 46300, 42600]
+          },
+          weekly: {
+            title: 'Weekly Profit & Trading Volume',
+            meta: 'Last 8 settled trading weeks',
+            periodLabel: 'Current Week Net P&L',
+            periodValue: '+$3,840.00',
+            periodVolume: '$148,200.00',
+            labels: ['W43', 'W44', 'W45', 'W46', 'W47', 'W48', 'W49', 'W50'],
+            pnl: [1420, 1890, -610, 2340, 2180, 2950, 3120, 3840],
+            volume: [96000, 112400, 88500, 124000, 118900, 134500, 141200, 148200]
+          },
+          monthly: {
+            title: 'Monthly Profit & Trading Volume',
+            meta: 'Full-year realized performance breakdown (2026)',
+            periodLabel: 'December MTD Net P&L',
+            periodValue: '+$6,420.50',
+            periodVolume: '$289,400.00',
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            pnl: [2400, 2550, -1150, 3400, 3400, 1550, 2250, 2500, 3950, 4800, 6450, 6420.5],
+            volume: [108000, 118000, 114000, 132000, 145000, 129000, 148000, 156000, 174000, 208000, 221100, 289400]
+          }
+        },
+        adminUpdates: [
+          {
+            title: 'Weekly Profit & Balance Reconciliation',
+            amount: '+$3,840.00',
+            desc: 'Updated verified balance to $148,920.50 and cumulative volume to $1,842,500.00 after W50 FX & Index settlements.',
+            admin: 'Desk Admin #04',
+            timestamp: 'Dec 13, 2026 · 18:45 UTC'
+          },
+          {
+            title: 'Trading Volume Tier Adjustment',
+            amount: '$141,200 Vol',
+            desc: 'Recorded institutional EUR/USD and XAU/USD block execution volume for Week 49.',
+            admin: 'Desk Admin #02',
+            timestamp: 'Dec 06, 2026 · 19:10 UTC'
+          },
+          {
+            title: 'Monthly Net Yield Credited',
+            amount: '+$6,450.00',
+            desc: 'November performance return (+4.71% MoM) posted to cleared withdrawal eligibility.',
+            admin: 'Portfolio Ops',
+            timestamp: 'Nov 30, 2026 · 22:00 UTC'
+          }
+        ],
+        trades: [
+          { date: 'Dec 13, 2026 · 16:22', instrument: 'XAU/USD', side: 'Long', volume: 42600, pnl: 720.50, cumPnl: 34920.50 },
+          { date: 'Dec 12, 2026 · 14:48', instrument: 'EUR/USD', side: 'Long', volume: 46300, pnl: 1090.00, cumPnl: 34200.00 },
+          { date: 'Dec 11, 2026 · 15:10', instrument: 'US500', side: 'Long', volume: 51400, pnl: 1270.00, cumPnl: 33110.00 },
+          { date: 'Dec 10, 2026 · 11:05', instrument: 'GBP/USD', side: 'Short', volume: 28100, pnl: -350.00, cumPnl: 31840.00 },
+          { date: 'Dec 09, 2026 · 09:42', instrument: 'NAS100', side: 'Long', volume: 36800, pnl: 570.00, cumPnl: 32190.00 },
+          { date: 'Dec 06, 2026 · 17:15', instrument: 'EUR/USD', side: 'Short', volume: 29400, pnl: 420.00, cumPnl: 31620.00 },
+          { date: 'Dec 05, 2026 · 13:30', instrument: 'XAU/USD', side: 'Long', volume: 38900, pnl: 540.00, cumPnl: 31200.00 },
+          { date: 'Dec 04, 2026 · 15:54', instrument: 'USD/JPY', side: 'Long', volume: 44100, pnl: 890.00, cumPnl: 30660.00 }
+        ],
+        transactions: [
+          { id: 'TX-90482', date: '2026-12-13', displayDate: 'Dec 13, 2026 · 18:45', type: 'Admin Credit', desc: 'W50 Desk Profit Settlement', status: 'Completed', amount: 3840.00 },
+          { id: 'TX-90479', date: '2026-12-13', displayDate: 'Dec 13, 2026 · 16:22', type: 'Trade', desc: 'XAU/USD Long · $42,600 volume', status: 'Settled', amount: 720.50 },
+          { id: 'TX-90464', date: '2026-12-12', displayDate: 'Dec 12, 2026 · 14:48', type: 'Trade', desc: 'EUR/USD Long · $46,300 volume', status: 'Settled', amount: 1090.00 },
+          { id: 'TX-90451', date: '2026-12-11', displayDate: 'Dec 11, 2026 · 10:15', type: 'Withdrawal', desc: 'Bank Wire · JPMorgan **** 8842', status: 'Approved', amount: -5500.00 },
+          { id: 'TX-90440', date: '2026-12-10', displayDate: 'Dec 10, 2026 · 11:05', type: 'Trade', desc: 'GBP/USD Short · $28,100 volume', status: 'Settled', amount: -350.00 },
+          { id: 'TX-90418', date: '2026-12-06', displayDate: 'Dec 06, 2026 · 19:10', type: 'Admin Credit', desc: 'W49 Performance Attribution', status: 'Completed', amount: 3120.00 },
+          { id: 'TX-90392', date: '2026-11-28', displayDate: 'Nov 28, 2026 · 09:30', type: 'Withdrawal', desc: 'USDC (ERC-20) · 0x742d...9B4E', status: 'Completed', amount: -8000.00 },
+          { id: 'TX-90345', date: '2026-11-18', displayDate: 'Nov 18, 2026 · 14:20', type: 'Withdrawal', desc: 'Bank Wire · Unmatched beneficiary', status: 'Rejected', amount: -2500.00 },
+          { id: 'TX-90290', date: '2026-10-24', displayDate: 'Oct 24, 2026 · 16:00', type: 'Admin Credit', desc: 'October Verified Yield Distribution', status: 'Completed', amount: 4800.00 }
+        ],
+        withdrawals: [
+          { id: 'WD-4419', date: 'Dec 12, 2026', method: 'Bank Wire (SWIFT)', destination: 'JPMorgan Chase · **** 8842', status: 'Pending', amount: 3200.00 },
+          { id: 'WD-4408', date: 'Dec 11, 2026', method: 'Bank Wire (ACH)', destination: 'JPMorgan Chase · **** 8842', status: 'Approved', amount: 5500.00 },
+          { id: 'WD-4382', date: 'Nov 28, 2026', method: 'USDC (ERC-20)', destination: '0x742d...9B4E', status: 'Completed', amount: 8000.00 },
+          { id: 'WD-4351', date: 'Nov 18, 2026', method: 'Bank Wire (SWIFT)', destination: 'Citibank · **** 3104', status: 'Rejected', amount: 2500.00 },
+          { id: 'WD-4299', date: 'Oct 30, 2026', method: 'Institutional Transfer', destination: 'Custody PB-99402-US', status: 'Completed', amount: 12000.00 }
+        ]
+      };
+
+      const state = {
+        authenticated: false,
+        currentPage: 'overview',
+        overviewRange: '1m',
+        perfPeriod: 'weekly',
+        perfMode: 'pnl',
+        txTypeFilter: 'all',
+        txDateFilter: '30',
+        txSearch: '',
+        wdFilter: 'All',
+        perfSearch: '',
+        data: JSON.parse(JSON.stringify(INITIAL_STATE)),
+        charts: {
+          overview: null,
+          performance: null
+        }
+      };
+
+      // --- Formatting Helpers ---
+      function fmtUSD(num, showPlus) {
+        const abs = Math.abs(num).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        if (num < 0) return '-$' + abs;
+        if (showPlus && num > 0) return '+$' + abs;
+        return '$' + abs;
+      }
+
+      function getInitials(name) {
+        const parts = (name || 'Client').trim().split(/\s+/);
+        return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'CL';
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function statusBadgeHTML(status) {
+        const key = status.toLowerCase();
+        let icon = '<circle cx="12" cy="12" r="9"/>';
+        if (key === 'completed' || key === 'approved' || key === 'settled') {
+          icon = '<polyline points="20 6 9 17 4 12"/>';
+        } else if (key === 'pending') {
+          icon = '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>';
+        } else if (key === 'rejected') {
+          icon = '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+        }
+        return '<span class="status-text ' + key + '">' +
+          '<svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg>' +
+          escapeHTML(status) +
+        '</span>';
+      }
+
+      // --- Toast Notification ---
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('visible');
+        }, 3200);
+      }
+
+      // --- Auth Switching & Validation ---
+      const authPanels = {
+        login: document.getElementById('auth-panel-login'),
+        register: document.getElementById('auth-panel-register'),
+        forgot: document.getElementById('auth-panel-forgot')
+      };
+
+      function showAuthPanel(panelKey) {
+        Object.keys(authPanels).forEach((k) => {
+          authPanels[k].classList.toggle('hidden', k !== panelKey);
+        });
+        document.querySelectorAll('.field-error').forEach((el) => el.classList.add('hidden'));
+        document.querySelectorAll('.input.error').forEach((el) => el.classList.remove('error'));
+      }
+
+      function setFieldError(inputId, errId, msg) {
+        const input = document.getElementById(inputId);
+        const err = document.getElementById(errId);
+        if (msg) {
+          input.classList.add('error');
+          err.textContent = msg;
+          err.classList.remove('hidden');
+        } else {
+          input.classList.remove('error');
+          err.textContent = '';
+          err.classList.add('hidden');
+        }
+      }
+
+      function showAlert(elId, type, msg) {
+        const el = document.getElementById(elId);
+        el.className = 'alert-box ' + type;
+        el.textContent = msg;
+      }
+
+      function hideAlert(elId) {
+        const el = document.getElementById(elId);
+        el.className = 'alert-box hidden';
+        el.textContent = '';
+      }
+
+      document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-toggle-pw'));
+          const isPw = target.type === 'password';
+          target.type = isPw ? 'text' : 'password';
+          btn.textContent = isPw ? 'Hide' : 'Show';
+        });
+      });
+
+      document.getElementById('to-register-btn').addEventListener('click', () => {
+        hideAlert('register-alert');
+        showAuthPanel('register');
+      });
+
+      document.getElementById('reg-to-login-btn').addEventListener('click', () => {
+        hideAlert('login-alert');
+        showAuthPanel('login');
+      });
+
+      document.getElementById('to-forgot-btn').addEventListener('click', () => {
+        hideAlert('forgot-alert');
+        showAuthPanel('forgot');
+      });
+
+      document.getElementById('forgot-to-login-btn').addEventListener('click', () => {
+        hideAlert('login-alert');
+        showAuthPanel('login');
+      });
+
+      document.getElementById('fill-demo-btn').addEventListener('click', () => {
+        document.getElementById('login-email').value = 'elena.vance@meridian.demo';
+        document.getElementById('login-password').value = 'Meridian2026!';
+        setFieldError('login-email', 'login-email-err', '');
+        setFieldError('login-password', 'login-password-err', '');
+        hideAlert('login-alert');
+      });
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const pw = document.getElementById('login-password').value;
+        let valid = true;
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setFieldError('login-email', 'login-email-err', 'Enter a valid email address.');
+          valid = false;
+        } else {
+          setFieldError('login-email', 'login-email-err', '');
+        }
+
+        if (pw.length < 6) {
+          setFieldError('login-password', 'login-password-err', 'Password must be at least 6 characters.');
+          valid = false;
+        } else {
+          setFieldError('login-password', 'login-password-err', '');
+        }
+
+        if (!valid) return;
+
+        // Reflect email if user signed in with custom demo email
+        if (email !== 'elena.vance@meridian.demo') {
+          state.data.profile.email = email;
+          const inferredName = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          state.data.profile.name = inferredName || 'Client User';
+        }
+        enterDashboard();
+      });
+
+      document.getElementById('register-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const pw = document.getElementById('reg-password').value;
+        const confirm = document.getElementById('reg-confirm').value;
+        let valid = true;
+
+        if (name.length < 2) {
+          setFieldError('reg-name', 'reg-name-err', 'Enter your full legal name.');
+          valid = false;
+        } else {
+          setFieldError('reg-name', 'reg-name-err', '');
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setFieldError('reg-email', 'reg-email-err', 'Enter a valid email address.');
+          valid = false;
+        } else {
+          setFieldError('reg-email', 'reg-email-err', '');
+        }
+
+        if (pw.length < 8) {
+          setFieldError('reg-password', 'reg-password-err', 'Use at least 8 characters.');
+          valid = false;
+        } else {
+          setFieldError('reg-password', 'reg-password-err', '');
+        }
+
+        if (confirm !== pw) {
+          setFieldError('reg-confirm', 'reg-confirm-err', 'Passwords do not match.');
+          valid = false;
+        } else {
+          setFieldError('reg-confirm', 'reg-confirm-err', '');
+        }
+
+        if (!valid) return;
+
+        state.data.profile.name = name;
+        state.data.profile.email = email;
+        state.data.profile.accountId = 'MRD-' + Math.floor(50000 + Math.random() * 49000);
+        enterDashboard();
+        showToast('Demo client profile initialized locally.');
+      });
+
+      document.getElementById('forgot-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('forgot-email').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setFieldError('forgot-email', 'forgot-email-err', 'Enter a valid email address.');
+          return;
+        }
+        setFieldError('forgot-email', 'forgot-email-err', '');
+        showAlert('forgot-alert', 'success', 'Prototype simulation: Password reset instructions for ' + email + ' would be dispatched by a backend service.');
+      });
+
+      // --- Session Entry & Exit ---
+      function enterDashboard() {
+        state.authenticated = true;
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+        syncProfileUI();
+        navigateTo('overview');
+      }
+
+      function logout() {
+        state.authenticated = false;
+        closeMobileDrawer();
+        document.getElementById('app-view').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        showAuthPanel('login');
+        showAlert('login-alert', 'success', 'You have been signed out of the demo session.');
+      }
+
+      document.getElementById('logout-btn').addEventListener('click', logout);
+
+      // --- Navigation & Mobile Drawer ---
+      const PAGE_TITLES = {
+        overview: 'Overview',
+        performance: 'Trading Performance',
+        transactions: 'Transactions',
+        withdrawals: 'Withdrawals',
+        profile: 'Profile'
+      };
+
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('drawer-backdrop');
+
+      function openMobileDrawer() {
+        sidebar.classList.add('open');
+        backdrop.classList.add('open');
+      }
+
+      function closeMobileDrawer() {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+      }
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', openMobileDrawer);
+      backdrop.addEventListener('click', closeMobileDrawer);
+
+      function navigateTo(pageKey) {
+        state.currentPage = pageKey;
+        document.querySelectorAll('.page-section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== 'page-' + pageKey);
+        });
+        document.querySelectorAll('.nav-item[data-page]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-page') === pageKey);
+        });
+        document.getElementById('topbar-page-title').textContent = PAGE_TITLES[pageKey] || 'Overview';
+        closeMobileDrawer();
+
+        if (pageKey === 'overview') {
+          renderOverview();
+        } else if (pageKey === 'performance') {
+          renderPerformance();
+        } else if (pageKey === 'transactions') {
+          renderTransactions();
+        } else if (pageKey === 'withdrawals') {
+          renderWithdrawals();
+        } else if (pageKey === 'profile') {
+          syncProfileForm();
+        }
+      }
+
+      document.querySelectorAll('.nav-item[data-page]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigateTo(btn.getAttribute('data-page'));
+        });
+      });
+
+      document.querySelectorAll('[data-nav-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigateTo(btn.getAttribute('data-nav-jump'));
+        });
+      });
+
+      document.getElementById('topbar-withdraw-btn').addEventListener('click', () => {
+        navigateTo('withdrawals');
+      });
+
+      // --- Profile Synchronization ---
+      function syncProfileUI() {
+        const p = state.data.profile;
+        document.getElementById('sidebar-name').textContent = p.name;
+        document.getElementById('sidebar-id').textContent = p.accountId;
+        document.getElementById('sidebar-avatar').textContent = getInitials(p.name);
+        document.getElementById('welcome-heading').textContent = 'Welcome back, ' + p.name;
+        document.getElementById('overview-account-id').textContent = p.accountId;
+        document.getElementById('prof-account-id').textContent = p.accountId;
+      }
+
+      function syncProfileForm() {
+        const p = state.data.profile;
+        document.getElementById('prof-name').value = p.name;
+        document.getElementById('prof-email').value = p.email;
+        document.getElementById('prof-phone').value = p.phone;
+        document.getElementById('prof-country').value = p.country;
+        document.getElementById('pref-admin').checked = p.prefs.admin;
+        document.getElementById('pref-withdrawals').checked = p.prefs.withdrawals;
+        document.getElementById('pref-weekly').checked = p.prefs.weekly;
+        hideAlert('profile-alert');
+      }
+
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('prof-name').value.trim();
+        const email = document.getElementById('prof-email').value.trim();
+        let valid = true;
+
+        if (name.length < 2) {
+          setFieldError('prof-name', 'prof-name-err', 'Name must be at least 2 characters.');
+          valid = false;
+        } else {
+          setFieldError('prof-name', 'prof-name-err', '');
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setFieldError('prof-email', 'prof-email-err', 'Enter a valid email address.');
+          valid = false;
+        } else {
+          setFieldError('prof-email', 'prof-email-err', '');
+        }
+
+        if (!valid) return;
+
+        state.data.profile.name = name;
+        state.data.profile.email = email;
+        state.data.profile.phone = document.getElementById('prof-phone').value.trim();
+        state.data.profile.country = document.getElementById('prof-country').value;
+        state.data.profile.prefs = {
+          admin: document.getElementById('pref-admin').checked,
+          withdrawals: document.getElementById('pref-withdrawals').checked,
+          weekly: document.getElementById('pref-weekly').checked
+        };
+
+        syncProfileUI();
+        showAlert('profile-alert', 'success', 'Profile preferences saved for this local session.');
+        showToast('Client profile updated.');
+      });
+
+      // --- Chart Rendering (Chart.js + Offline Canvas Fallback) ---
+      function drawFallbackLineChart(canvas, labels, values) {
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        const w = rect.width;
+        const h = rect.height;
+        const pad = { top: 20, right: 20, bottom: 32, left: 68 };
+        ctx.clearRect(0, 0, w, h);
+
+        const min = Math.min(...values) * 0.99;
+        const max = Math.max(...values) * 1.01;
+        const xStep = (w - pad.left - pad.right) / Math.max(1, values.length - 1);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px JetBrains Mono, monospace';
+
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + ((h - pad.top - pad.bottom) * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(w - pad.right, y);
+          ctx.stroke();
+          const val = max - ((max - min) * i) / 4;
+          ctx.fillText('$' + Math.round(val).toLocaleString(), 8, y + 4);
+        }
+
+        ctx.beginPath();
+        values.forEach((v, i) => {
+          const x = pad.left + i * xStep;
+          const y = pad.top + ((max - v) / (max - min || 1)) * (h - pad.top - pad.bottom);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        labels.forEach((lbl, i) => {
+          const x = pad.left + i * xStep;
+          ctx.fillText(lbl, x - 14, h - 10);
+        });
+      }
+
+      function renderOverviewChart() {
+        const series = state.data.overviewSeries[state.overviewRange];
+        document.getElementById('overview-chart-subtitle').textContent = series.subtitle;
+        document.getElementById('overview-range-delta').textContent = series.delta;
+
+        const canvas = document.getElementById('overview-chart');
+        if (typeof window.Chart === 'undefined') {
+          drawFallbackLineChart(canvas, series.labels, series.values);
+          return;
+        }
+
+        if (state.charts.overview) {
+          state.charts.overview.destroy();
+        }
+
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 290);
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+        grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+        state.charts.overview = new window.Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: series.labels,
+            datasets: [{
+              label: 'Account Balance',
+              data: series.values,
+              borderColor: '#10b981',
+              borderWidth: 2.2,
+              backgroundColor: grad,
+              fill: true,
+              tension: 0.32,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#10b981',
+              pointBorderColor: '#070d19',
+              pointBorderWidth: 1.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#121d33',
+                borderColor: '#27395c',
+                borderWidth: 1,
+                titleColor: '#94a3b8',
+                bodyColor: '#f1f5f9',
+                padding: 10,
+                displayColors: false,
+                callbacks: {
+                  label: (ctx) => 'Equity: ' + fmtUSD(ctx.parsed.y)
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: '#64748b', font: { size: 12 } }
+              },
+              y: {
+                grid: { color: 'rgba(148, 163, 184, 0.08)' },
+                ticks: {
+                  color: '#64748b',
+                  font: { family: 'JetBrains Mono, monospace', size: 11.5 },
+                  callback: (v) => '$' + Number(v).toLocaleString()
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderPerformanceChart() {
+        const series = state.data.performanceSeries[state.perfPeriod];
+        document.getElementById('perf-chart-title').textContent = series.title;
+        document.getElementById('perf-chart-meta').textContent = series.meta;
+        document.getElementById('perf-period-label').textContent = series.periodLabel;
+        document.getElementById('perf-period-value').textContent = series.periodValue;
+        document.getElementById('perf-period-vol').textContent = series.periodVolume;
+
+        const isVolume = state.perfMode === 'volume';
+        const dataArr = isVolume ? series.volume : series.pnl;
+        const canvas = document.getElementById('performance-chart');
+
+        if (typeof window.Chart === 'undefined') {
+          drawFallbackLineChart(canvas, series.labels, dataArr);
+          return;
+        }
+
+        if (state.charts.performance) {
+          state.charts.performance.destroy();
+        }
+
+        const ctx = canvas.getContext('2d');
+        const colors = isVolume
+          ? dataArr.map(() => 'rgba(56, 189, 248, 0.65)')
+          : dataArr.map((v) => v >= 0 ? 'rgba(16, 185, 129, 0.72)' : 'rgba(239, 68, 68, 0.72)');
+
+        // Build cumulative series from period P&L values for overlay
+        const cumBase = state.data.portfolio.totalProfit - series.pnl.reduce((acc, v) => acc + v, 0);
+        let running = cumBase;
+        const cumSeries = series.pnl.map((v) => {
+          running += v;
+          return Number(running.toFixed(2));
+        });
+
+        const datasets = isVolume
+          ? [{
+              type: 'bar',
+              label: 'Trading Volume',
+              data: dataArr,
+              backgroundColor: colors,
+              borderRadius: 5,
+              maxBarThickness: 42,
+              yAxisID: 'y'
+            }]
+          : [
+              {
+                type: 'bar',
+                label: 'Period Net P&L',
+                data: dataArr,
+                backgroundColor: colors,
+                borderRadius: 5,
+                maxBarThickness: 38,
+                yAxisID: 'y',
+                order: 2
+              },
+              {
+                type: 'line',
+                label: 'Cumulative Profit',
+                data: cumSeries,
+                borderColor: '#f1f5f9',
+                backgroundColor: 'rgba(241, 245, 249, 0.08)',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                pointBackgroundColor: '#f1f5f9',
+                yAxisID: 'y1',
+                order: 1
+              }
+            ];
+
+        const scales = {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#64748b', font: { size: 12 } }
+          },
+          y: {
+            position: 'left',
+            grid: { color: 'rgba(148, 163, 184, 0.08)' },
+            ticks: {
+              color: '#64748b',
+              font: { family: 'JetBrains Mono, monospace', size: 11.5 },
+              callback: (v) => (v < 0 ? '-$' + Math.abs(v).toLocaleString() : '$' + Number(v).toLocaleString())
+            }
+          }
+        };
+
+        if (!isVolume) {
+          scales.y1 = {
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            ticks: {
+              color: '#94a3b8',
+              font: { family: 'JetBrains Mono, monospace', size: 11.5 },
+              callback: (v) => '$' + Number(v).toLocaleString()
+            }
+          };
+        }
+
+        state.charts.performance = new window.Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: series.labels,
+            datasets: datasets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                display: !isVolume,
+                position: 'top',
+                align: 'end',
+                labels: {
+                  color: '#94a3b8',
+                  boxWidth: 12,
+                  boxHeight: 12,
+                  usePointStyle: true,
+                  font: { size: 12 }
+                }
+              },
+              tooltip: {
+                backgroundColor: '#121d33',
+                borderColor: '#27395c',
+                borderWidth: 1,
+                titleColor: '#94a3b8',
+                bodyColor: '#f1f5f9',
+                padding: 10,
+                callbacks: {
+                  label: (ctx) => ctx.dataset.label + ': ' + fmtUSD(ctx.parsed.y, !isVolume)
+                }
+              }
+            },
+            scales: scales
+          }
+        });
+      }
+
+      // --- Render Overview ---
+      function renderOverview() {
+        const pf = state.data.portfolio;
+        document.getElementById('kpi-balance').textContent = fmtUSD(pf.totalBalance);
+        document.getElementById('kpi-volume').textContent = fmtUSD(pf.totalVolume);
+        document.getElementById('kpi-profit').textContent = fmtUSD(pf.totalProfit, true);
+        document.getElementById('kpi-available').textContent = fmtUSD(pf.availableWithdrawal);
+
+        document.getElementById('admin-last-updated').textContent = pf.lastAdminUpdated;
+        document.getElementById('topbar-sync-time').textContent = pf.lastAdminSyncShort;
+        document.getElementById('admin-val-balance').textContent = fmtUSD(pf.totalBalance);
+        document.getElementById('admin-val-volume').textContent = fmtUSD(pf.totalVolume);
+        document.getElementById('admin-val-profit').textContent = fmtUSD(pf.totalProfit, true);
+        document.getElementById('admin-val-perf').textContent = '+' + pf.performancePct.toFixed(2) + '% YTD';
+
+        // Recent Trading Activity (top 5)
+        const actBody = document.getElementById('overview-activity-body');
+        actBody.innerHTML = state.data.trades.slice(0, 5).map((t) => {
+          const pnlClass = t.pnl >= 0 ? 'delta-positive' : 'delta-negative';
+          return '<tr>' +
+            '<td><span class="tabular" style="color: var(--text-secondary);">' + escapeHTML(t.date.split(' · ')[0]) + '</span></td>' +
+            '<td><strong>' + escapeHTML(t.instrument) + '</strong><span class="sub-cell">' + escapeHTML(t.side) + '</span></td>' +
+            '<td class="num-col tabular">' + fmtUSD(t.volume) + '</td>' +
+            '<td class="num-col tabular ' + pnlClass + '">' + fmtUSD(t.pnl, true) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        // Latest Admin Updates
+        const feed = document.getElementById('admin-updates-feed');
+        feed.innerHTML = state.data.adminUpdates.map((u) => {
+          return '<div class="update-item">' +
+            '<div class="update-top">' +
+              '<span class="update-title">' + escapeHTML(u.title) + '</span>' +
+              '<span class="update-amount">' + escapeHTML(u.amount) + '</span>' +
+            '</div>' +
+            '<p class="update-desc">' + escapeHTML(u.desc) + '</p>' +
+            '<div class="update-meta">' +
+              '<span>' + escapeHTML(u.admin) + '</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span class="tabular">' + escapeHTML(u.timestamp) + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        renderOverviewChart();
+      }
+
+      document.querySelectorAll('[data-overview-range]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.overviewRange = btn.getAttribute('data-overview-range');
+          document.querySelectorAll('[data-overview-range]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderOverviewChart();
+        });
+      });
+
+      // --- Render Trading Performance ---
+      function renderPerformance() {
+        const pf = state.data.portfolio;
+        document.getElementById('perf-total-volume').textContent = fmtUSD(pf.totalVolume);
+        document.getElementById('perf-cum-pnl').textContent = fmtUSD(pf.totalProfit, true);
+
+        renderPerformanceChart();
+
+        const query = state.perfSearch.trim().toLowerCase();
+        const filtered = state.data.trades.filter((t) => !query || t.instrument.toLowerCase().includes(query) || t.side.toLowerCase().includes(query));
+        const tbody = document.getElementById('perf-history-body');
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 28px;">No trading records match "' + escapeHTML(state.perfSearch) + '".</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((t) => {
+          const pnlClass = t.pnl >= 0 ? 'delta-positive' : 'delta-negative';
+          return '<tr>' +
+            '<td class="tabular" style="color: var(--text-secondary);">' + escapeHTML(t.date) + '</td>' +
+            '<td><strong>' + escapeHTML(t.instrument) + '</strong></td>' +
+            '<td style="color: var(--text-secondary);">' + escapeHTML(t.side) + '</td>' +
+            '<td class="num-col tabular">' + fmtUSD(t.volume) + '</td>' +
+            '<td class="num-col tabular ' + pnlClass + '">' + fmtUSD(t.pnl, true) + '</td>' +
+            '<td class="num-col tabular">' + fmtUSD(t.cumPnl, true) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-perf-period]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.perfPeriod = btn.getAttribute('data-perf-period');
+          document.querySelectorAll('[data-perf-period]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderPerformanceChart();
+        });
+      });
+
+      document.querySelectorAll('[data-perf-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.perfMode = btn.getAttribute('data-perf-mode');
+          document.querySelectorAll('[data-perf-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderPerformanceChart();
+        });
+      });
+
+      document.getElementById('perf-search').addEventListener('input', (e) => {
+        state.perfSearch = e.target.value;
+        renderPerformance();
+      });
+
+      // --- Render Transactions ---
+      function getFilteredTransactions() {
+        const now = new Date('2026-12-13T23:59:59');
+        const days = state.txDateFilter === 'all' ? null : Number(state.txDateFilter);
+        const q = state.txSearch.trim().toLowerCase();
+
+        return state.data.transactions.filter((tx) => {
+          if (state.txTypeFilter !== 'all' && tx.type !== state.txTypeFilter) return false;
+          if (days) {
+            const txDate = new Date(tx.date + 'T12:00:00');
+            const diffDays = (now - txDate) / (1000 * 60 * 60 * 24);
+            if (diffDays > days) return false;
+          }
+          if (q && !tx.id.toLowerCase().includes(q) && !tx.desc.toLowerCase().includes(q) && !tx.type.toLowerCase().includes(q)) {
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTransactions() {
+        const list = getFilteredTransactions();
+        const tbody = document.getElementById('tx-table-body');
+        const empty = document.getElementById('tx-empty');
+
+        if (!list.length) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = list.map((tx) => {
+          const amtClass = tx.amount >= 0 ? 'delta-positive' : '';
+          return '<tr>' +
+            '<td class="tabular" style="color: var(--text-secondary);">' + escapeHTML(tx.displayDate) + '</td>' +
+            '<td class="tabular">' + escapeHTML(tx.id) + '</td>' +
+            '<td style="color: var(--text-secondary);">' + escapeHTML(tx.type) + '</td>' +
+            '<td>' + escapeHTML(tx.desc) + '</td>' +
+            '<td>' + statusBadgeHTML(tx.status) + '</td>' +
+            '<td class="num-col tabular ' + amtClass + '">' + fmtUSD(tx.amount, true) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-tx-type]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.txTypeFilter = btn.getAttribute('data-tx-type');
+          document.querySelectorAll('[data-tx-type]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderTransactions();
+        });
+      });
+
+      document.getElementById('tx-date-filter').addEventListener('change', (e) => {
+        state.txDateFilter = e.target.value;
+        renderTransactions();
+      });
+
+      document.getElementById('tx-search').addEventListener('input', (e) => {
+        state.txSearch = e.target.value;
+        renderTransactions();
+      });
+
+      document.getElementById('tx-reset-filters').addEventListener('click', () => {
+        state.txTypeFilter = 'all';
+        state.txDateFilter = 'all';
+        state.txSearch = '';
+        document.querySelectorAll('[data-tx-type]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tx-type') === 'all'));
+        document.getElementById('tx-date-filter').value = 'all';
+        document.getElementById('tx-search').value = '';
+        renderTransactions();
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const rows = getFilteredTransactions();
+        if (!rows.length) {
+          showToast('No transactions to export.');
+          return;
+        }
+        const header = ['Date', 'Reference', 'Type', 'Description', 'Status', 'Amount USD'];
+        const csvLines = [header.join(',')].concat(rows.map((r) => [
+          '"' + r.displayDate + '"',
+          r.id,
+          '"' + r.type + '"',
+          '"' + r.desc.replace(/"/g, '""') + '"',
+          r.status,
+          r.amount.toFixed(2)
+        ].join(',')));
+
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'meridian-transactions-demo.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported ' + rows.length + ' ledger records to CSV.');
+      });
+
+      // --- Render & Handle Withdrawals ---
+      function updateMethodFields() {
+        const method = document.getElementById('wd-method').value;
+        document.getElementById('wd-details-bank').classList.toggle('hidden', method !== 'bank');
+        document.getElementById('wd-details-crypto').classList.toggle('hidden', method !== 'usdc' && method !== 'usdt');
+        document.getElementById('wd-details-institutional').classList.toggle('hidden', method !== 'institutional');
+      }
+
+      document.getElementById('wd-method').addEventListener('change', updateMethodFields);
+
+      document.getElementById('wd-max-btn').addEventListener('click', () => {
+        document.getElementById('wd-amount').value = state.data.portfolio.availableWithdrawal.toFixed(2);
+        setFieldError('wd-amount', 'wd-amount-err', '');
+      });
+
+      function renderWithdrawals() {
+        document.getElementById('wd-available-display').textContent = fmtUSD(state.data.portfolio.availableWithdrawal);
+        updateMethodFields();
+
+        const list = state.data.withdrawals.filter((w) => state.wdFilter === 'All' || w.status === state.wdFilter);
+        const tbody = document.getElementById('wd-history-body');
+        const empty = document.getElementById('wd-empty');
+
+        if (!list.length) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = list.map((w) => {
+          return '<tr>' +
+            '<td><span class="tabular" style="color: var(--text-secondary);">' + escapeHTML(w.date) + '</span><span class="sub-cell tabular">' + escapeHTML(w.id) + '</span></td>' +
+            '<td><strong>' + escapeHTML(w.method) + '</strong><span class="sub-cell">' + escapeHTML(w.destination) + '</span></td>' +
+            '<td>' + statusBadgeHTML(w.status) + '</td>' +
+            '<td class="num-col tabular">' + fmtUSD(w.amount) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-wd-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.wdFilter = btn.getAttribute('data-wd-filter');
+          document.querySelectorAll('[data-wd-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderWithdrawals();
+        });
+      });
+
+      document.getElementById('withdrawal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideAlert('wd-form-alert');
+
+        const amountRaw = parseFloat(document.getElementById('wd-amount').value);
+        const available = state.data.portfolio.availableWithdrawal;
+        const method = document.getElementById('wd-method').value;
+        let valid = true;
+
+        if (isNaN(amountRaw) || amountRaw < 100) {
+          setFieldError('wd-amount', 'wd-amount-err', 'Minimum withdrawal amount is $100.00.');
+          valid = false;
+        } else if (amountRaw > available) {
+          setFieldError('wd-amount', 'wd-amount-err', 'Amount exceeds available balance (' + fmtUSD(available) + ').');
+          valid = false;
+        } else {
+          setFieldError('wd-amount', 'wd-amount-err', '');
+        }
+
+        let methodLabel = '';
+        let destinationLabel = '';
+
+        if (method === 'bank') {
+          const bankName = document.getElementById('wd-bank-name').value.trim();
+          const acct = document.getElementById('wd-bank-acct').value.trim();
+          const swift = document.getElementById('wd-bank-swift').value.trim();
+
+          if (bankName.length < 2) {
+            setFieldError('wd-bank-name', 'wd-bank-name-err', 'Enter beneficiary bank name.');
+            valid = false;
+          } else {
+            setFieldError('wd-bank-name', 'wd-bank-name-err', '');
+          }
+
+          if (acct.length < 4) {
+            setFieldError('wd-bank-acct', 'wd-bank-acct-err', 'Enter account or IBAN.');
+            valid = false;
+          } else {
+            setFieldError('wd-bank-acct', 'wd-bank-acct-err', '');
+          }
+
+          if (swift.length < 4) {
+            setFieldError('wd-bank-swift', 'wd-bank-swift-err', 'Enter SWIFT or routing number.');
+            valid = false;
+          } else {
+            setFieldError('wd-bank-swift', 'wd-bank-swift-err', '');
+          }
+
+          methodLabel = 'Bank Wire (SWIFT / ACH)';
+          destinationLabel = bankName + ' · ' + (acct.length > 4 ? '**** ' + acct.slice(-4) : acct);
+        } else if (method === 'usdc' || method === 'usdt') {
+          const wallet = document.getElementById('wd-wallet').value.trim();
+          if (wallet.length < 10) {
+            setFieldError('wd-wallet', 'wd-wallet-err', 'Enter a valid destination wallet address.');
+            valid = false;
+          } else {
+            setFieldError('wd-wallet', 'wd-wallet-err', '');
+          }
+          methodLabel = method === 'usdc' ? 'USDC (ERC-20)' : 'USDT (TRC-20)';
+          destinationLabel = wallet.slice(0, 6) + '...' + wallet.slice(-4);
+        } else {
+          const custody = document.getElementById('wd-custody-id').value.trim();
+          if (custody.length < 4) {
+            setFieldError('wd-custody-id', 'wd-custody-id-err', 'Enter custody account identifier.');
+            valid = false;
+          } else {
+            setFieldError('wd-custody-id', 'wd-custody-id-err', '');
+          }
+          methodLabel = 'Institutional Transfer';
+          destinationLabel = 'Custody ' + custody;
+        }
+
+        if (!valid) return;
+
+        const newId = 'WD-' + Math.floor(4500 + Math.random() * 499);
+        const todayStr = 'Dec 13, 2026';
+
+        state.data.portfolio.availableWithdrawal = Number((available - amountRaw).toFixed(2));
+        state.data.withdrawals.unshift({
+          id: newId,
+          date: todayStr,
+          method: methodLabel,
+          destination: destinationLabel,
+          status: 'Pending',
+          amount: amountRaw
+        });
+
+        state.data.transactions.unshift({
+          id: 'TX-' + Math.floor(90500 + Math.random() * 400),
+          date: '2026-12-13',
+          displayDate: 'Dec 13, 2026 · Just now',
+          type: 'Withdrawal',
+          desc: methodLabel + ' · ' + destinationLabel,
+          status: 'Pending',
+          amount: -amountRaw
+        });
+
+        document.getElementById('withdrawal-form').reset();
+        updateMethodFields();
+        renderWithdrawals();
+        showAlert('wd-form-alert', 'success', 'Sample withdrawal request ' + newId + ' (' + fmtUSD(amountRaw) + ') added as Pending in this UI prototype. No actual payout is processed.');
+        showToast('Sample withdrawal request submitted.');
+      });
+    })();
+  </script>
+</body>
+</html>
